@@ -1,110 +1,50 @@
+# AI-Driven News Intelligence & Investment Workflow
 
+An n8n workflow export for monitoring news, generating AI-assisted analysis, recording results in Google Sheets, and sending notifications through Telegram.
 
-# AI-Driven News Intelligence & Investment Engine
+## Workflow concept
 
-**AI-Driven News Intelligence & Investment Engine** is an advanced automated system that leverages **AI agents** to analyze real-time news from **NewsAPI**, generate **intelligence analysis** and **investment signals**, and deliver actionable insights via **Telegram** notifications while logging data to **Google Sheets**.[1]
+The checked-in workflow is built around these stages:
 
-[
-[
-[
-[
+1. A schedule trigger starts a news-monitoring run.
+2. An HTTP Request node retrieves articles from a news provider.
+3. An AI Agent uses a configured Gemini model to prepare an analysis and a structured investment-related signal.
+4. Results are appended to a Google Sheets destination.
+5. A Telegram node sends a notification.
 
-## 1. Overview
-This **n8n workflow** runs every **4 hours** to:
-- Fetch Arabic news on **Business OR War OR Sports OR Technology** using **NewsAPI** (API key: ``).
-- Process articles with **Google Gemini** AI agent for:
-  - **Intelligence Analysis**
-  - **Investment Signals** (with confidence score 1-10)
-- Append results to **Google Sheets** (Spreadsheet ID: ``, Sheet: `gid=0`).
-- Send notifications to **Telegram** chat (`chatId: `).
+The workflow JSON is an automation definition, not a standalone Python or Node.js application. It requires a working n8n instance and separately provisioned provider credentials.
 
-**Key Outputs**: Date, Title, Intelligence Analysis, Investment Signal, Source URL.[1]
+## Import and configure
 
-## 2. System Architecture
+1. Start a compatible n8n instance.
+2. Import the workflow file `My workflow.json`.
+3. Configure NewsAPI, Gemini, Google Sheets, and Telegram credentials using n8n's credential manager.
+4. Select your own spreadsheet destination and notification chat from your private environment.
+5. Review the workflow schedule, query scope, output mapping, and notification content.
+6. Test with a private spreadsheet and test chat before enabling scheduled execution.
 
-```mermaid
-graph LR
-    A[Schedule Trigger<br/>Every 4 Hours] --> B[HTTP Request<br/>NewsAPI<br/>q=Business|War|Sports|Technology<br/>language=ar]
-    B --> C[AI Agent<br/>Google Gemini<br/>Prompt: Title + Description<br/>Output: Analysis + Signal + Confidence]
-    C --> D[Google Sheets<br/>Append Row<br/>Columns: Date|Title|Analysis|Signal|URL]
-    D --> E[Telegram<br/>Send Message<br/>chatId: ]
-    
-    F[Google Gemini<br/>Chat Model] -.-> C
-    
-    style A fill:#e8f5e8
-    style C fill:#f3e5f5
-    style D fill:#fff3e0
-    style E fill:#e3f2fd
-```
-**Workflow powered by n8n nodes: `n8n-nodes-base.scheduleTrigger`, `n8n-nodes-base.httpRequest`, `n8n-nodes-langchain.agent`, `n8n-nodes-base.googleSheets`, `n8n-nodes-base.telegram`.** [1]
-
-## 3. Key Features
-1. **Real-Time News Monitoring**: Arabic-focused news aggregation every 4 hours.
-2. **AI-Powered Analysis**: **Gemini** generates intelligence summaries and investment recommendations.
-3. **Structured Data Logging**: Automatic export to Google Sheets with columns: **Date**, **Title**, **Intelligence Analysis**, **Investment Signal**, **Source URL**.
-4. **Instant Notifications**: Telegram alerts for high-confidence signals.
-5. **Scalable Workflow**: n8n-based, with retry-on-fail and persistent execution.
-
-## 4. Quick Start
-### Prerequisites
-- **n8n** instance (self-hosted or cloud).
-- **Google Sheets OAuth2** credentials.
-- **Telegram API** credentials.
-- **Google Gemini/PaLM API** key (``).
-- **NewsAPI** key (``).
-
-### Setup
-1. Import `My-workflow.json` into n8n.
-2. Configure credentials:
-   - Google Sheets: `googleSheetsOAuth2Api`.
-   - Telegram: `telegramApi`.
-   - Gemini: `googlePalmApi`.
-3. Update **Spreadsheet ID** and **chatId** if needed.
-4. Activate workflow.
+Example CLI import:
 
 ```bash
-# Example n8n import (CLI)
-n8n import:workflow --input My-workflow.json
+n8n import:workflow --input="My workflow.json"
 n8n start
 ```
 
-## 5. Workflow Nodes Details[1]
-| Node | Type | Position | Key Parameters |
-|------|------|----------|----------------|
-| **Schedule Trigger** | `n8n-nodes-base.scheduleTrigger` | (-464, -576) | Interval: 4 hours |
-| **HTTP Request** | `n8n-nodes-base.httpRequest` | (-336, -576) | NewsAPI everything endpoint |
-| **AI Agent** | `n8n-nodes-langchain.agent` | (-208, -576) | Prompt: Title + Desc → Analysis + Signal |
-| **Google Sheets** | `n8n-nodes-base.googleSheets` | (64, -576) | Append to Sheet ID `1FzRueFUeS5Y7TK7MBLEGz2BPmCWFFqTpJmEa77lC1I` |
-| **Telegram** | `n8n-nodes-base.telegram` | (16, -272) | chatId: `7522858254` |
-| **Gemini Model** | `n8n-nodes-langchain.lmChatGoogleGemini` | (-208, -384) | Credentials: `Google Gemini/PaLM Api account 2` |
+## Data and decision safeguards
 
-## 6. Data Schema (Google Sheets Columns)[1]
-- **Date**: `json.publishedAt`
-- **Title**: `json.title`
-- **Intelligence Analysis**: AI Agent output
-- **Investment Signal**: AI Agent output (w/ confidence)
-- **Source URL**: `json.url`
+- AI-generated news analysis and investment signals may be incomplete, outdated, or incorrect. They are not financial advice and must not be used as an autonomous trading instruction.
+- Verify every article against its original source and preserve the source URL and publication timestamp.
+- Add human review, confidence calibration, duplicate detection, audit history, and a stale-news check before relying on outputs.
+- Respect the licensing, rate limits, and terms of the news provider and each destination platform.
 
-## 7. Customization
-- **Adjust Schedule**: Change `hoursInterval` in Schedule Trigger.
-- **News Queries**: Modify `q=Business OR War OR Sports OR Technology` or add keywords.
-- **AI Prompt**: Edit in AI Agent node for custom analysis.
-- **Notifications**: Update Telegram chatId or add channels.
+## Credential hygiene
 
-## 8. Security & Best Practices
-- Rotate API keys regularly.
-- Use environment variables for credentials.
-- Monitor n8n execution logs.
-- Set up workflow error handling.
+Workflow exports may include spreadsheet identifiers, chat identifiers, endpoint URLs, or credential references. Keep exported identifiers private when they reveal account destinations. Never commit API keys or tokens. Store credentials in n8n, use least-privilege accounts, rotate exposed credentials, and review the JSON before sharing it.
 
-## 9. License
-MIT License - Free to use, modify, and distribute.
+## Project status
 
-## Key Takeaways
-- Fully automated **news-to-investment** pipeline using **n8n + Gemini AI**.
-- Logs to **Google Sheets** for easy analysis/export.
-- **Telegram** for real-time alerts on investment opportunities.
-- Ready-to-deploy with your provided `My-workflow.json`.[1]
+This repository contains a workflow export and a Dockerfile, not a verified hosted service. No end-to-end production operation, provider authorization, financial performance, or investment accuracy is claimed.
 
-Hope this helps! Let me know if you need adjustments, like adding screenshots, more details, or deployment instructions.
+## License
 
+No license file is currently present.
