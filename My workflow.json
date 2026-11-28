@@ -148,7 +148,7 @@
     },
     {
       "parameters": {
-        "chatId": "7522858254",
+        "chatId": "YOUR_TELEGRAM_CHAT_ID",
         "text": "={{ $node[\"AI Agent\"].json[\"output\"] }}",
         "additionalFields": {}
       },
